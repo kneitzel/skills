@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build Documentation"
+  short_description: "Build role guides, specifications and coverage previews"
+  default_prompt: "Use $build-documentation to build the requested documentation previews, validate the links and report any open decisions."

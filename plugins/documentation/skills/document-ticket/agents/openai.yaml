@@ -1,0 +1,4 @@
+interface:
+  display_name: "Document Ticket"
+  short_description: "Record a ticket baseline, tests and a linked change review"
+  default_prompt: "Use $document-ticket to record the starting state, track implementation and prepare a linked review for this ticket."

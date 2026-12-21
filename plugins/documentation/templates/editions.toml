@@ -1,0 +1,19 @@
+[user]
+title = "Export data"
+sections = ["export.save"]
+
+[integration]
+title = "Embed CSV export"
+sections = ["export.invoke"]
+
+[operator]
+title = "Restore CSV export"
+sections = ["export.recover"]
+
+[developer]
+title = "Maintain the CSV writer"
+sections = ["export.implementation"]
+
+[specification]
+title = "CSV export requirements"
+chapters = ["docs/export.md"]

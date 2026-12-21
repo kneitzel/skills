@@ -1,0 +1,20 @@
+{
+  "outcomes": [
+    {
+      "id": "EXP-01/header",
+      "status": "Complete",
+      "summary": "Exporting zero rows gives exactly one header line.",
+      "evidence": "test_export.py#L1"
+    },
+    {
+      "id": "EXP-01/encoding",
+      "status": "Missing",
+      "critical": true,
+      "summary": "No test compares the exported bytes with UTF-8.",
+      "proposal": "Export a non-ASCII name and compare the file bytes with the UTF-8 encoding."
+    }
+  ],
+  "decisions": {
+    "empty-name": {"status": "open"}
+  }
+}

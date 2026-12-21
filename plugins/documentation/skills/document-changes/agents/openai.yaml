@@ -1,0 +1,4 @@
+interface:
+  display_name: "Document Changes"
+  short_description: "Reconcile ticket reports with integrated Git changes"
+  default_prompt: "Use $document-changes to reconcile the integrated changes with their ticket reports across the affected repositories."

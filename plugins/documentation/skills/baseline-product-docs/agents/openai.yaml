@@ -1,0 +1,4 @@
+interface:
+  display_name: "Baseline Product Docs"
+  short_description: "Inventory existing software and resume documentation"
+  default_prompt: "Use $baseline-product-docs to establish or resume the current product documentation, reconcile sources and tests, and collect open decisions."
