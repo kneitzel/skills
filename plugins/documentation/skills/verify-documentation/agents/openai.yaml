@@ -1,0 +1,4 @@
+interface:
+  display_name: "Verify Documentation"
+  short_description: "Check rules, links, test evidence and open decisions"
+  default_prompt: "Use $verify-documentation to verify the current documentation against the actual code and test evidence. Keep open decisions visible."

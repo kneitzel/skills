@@ -1,0 +1,4 @@
+interface:
+  display_name: "Maintain Product Docs"
+  short_description: "Trace a change to current rules and product handbooks"
+  default_prompt: "Use $maintain-product-docs to trace these changes and update the affected current product chapters and verification rows."

@@ -1,0 +1,15 @@
+# Synthetic guided decision for the example plan only.
+# For real work copy the generated review-template.toml row instead.
+[[reviews]]
+id = "export"
+basis = "CURRENT_BASIS"
+summary = "No implementation or chapters mapped. Review the export path."
+questions = ["Which encoding should the export use?"]
+owner = "Demo maintainer"
+date = "2026-12-19"
+decision = "Keep encoding open."
+spec = "missing"
+implementation = "missing"
+user = "missing"
+operations = "missing"
+verification = "missing"

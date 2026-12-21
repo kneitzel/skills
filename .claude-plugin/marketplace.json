@@ -1,0 +1,14 @@
+{
+  "name": "kneitzel",
+  "owner": {
+    "name": "Konrad Neitzel"
+  },
+  "plugins": [
+    {
+      "name": "documentation",
+      "source": "./plugins/documentation",
+      "description": "Record ticket evidence, maintain product documentation and build local handbooks from reviewed sources."
+    }
+  ],
+  "description": "Konrad Neitzel Skills for ticket evidence and verified product documentation."
+}

@@ -1,0 +1,8 @@
+# Synthetic discovery example. Map actual evidence before reviewing a real project.
+[[capabilities]]
+id = "export"
+title = "Export a CSV file"
+priority = 2
+sources = []
+tests = []
+questions = ["Which encoding should the export use?"]
