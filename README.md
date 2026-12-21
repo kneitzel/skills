@@ -3,9 +3,19 @@
 **Documentation** helps developers answer two questions. What changed in a
 ticket, and which claims about the product still match what it does?
 
-Install the six workflows together. They work with a single Git project or
-several independent checkouts. You do not need a particular issue tracker,
-another plugin or a hosted documentation service.
+I developed these six skills while working with
+[Matt Pocock’s skills](https://github.com/mattpocock/skills). They extend
+that workflow. When a ticket says “keep the header on an empty CSV export,”
+I want the agent to record the test that proves it and update the guide
+that tells users what to expect, all in the same change.
+
+**[How I set up my workspace](examples/workspace/README.md)** shows how I
+use both collections together. It includes the instructions that make a
+plain chat request trigger documentation work, my Markdown ticket workflow
+and the settings I use for local reviews and handbooks.
+
+You can also run Documentation independently with one Git project or several
+checkouts. The commands work with local files and any issue tracker.
 
 ## Choose a starting point
 
@@ -48,9 +58,9 @@ the six skill names with `documentation:`. Check the [plugin guide](plugins/docu
 for invocation, outputs and failure handling. Avoid installing separate
 copies of the six skills alongside the plugin.
 
-Once the catalog is available on GitHub, the marketplace source can be
-`kneitzel/skills` in place of the local path. Check which revision contains
-the catalog before using that source.
+For the GitHub catalog, use `kneitzel/skills` in place of the local path.
+The [workspace example](examples/workspace/README.md#enable-documentation-in-one-workspace)
+shows how to limit Codex activation to one workspace.
 
 ## Update, remove or return to an earlier version
 

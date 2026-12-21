@@ -1,0 +1,22 @@
+# Workspace preferences shared by the installed documentation skills.
+[baseline]
+mode = "C"
+
+[presentation]
+default = "C"
+
+[traceability]
+mode = "hybrid"
+
+[test_gaps]
+mode = "propose"
+
+[analysis]
+classes = true
+methods = true
+dependencies = true
+diagrams = true
+class_coverage = true
+method_coverage = true
+line_coverage = true
+branch_coverage = true
