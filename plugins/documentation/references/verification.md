@@ -33,6 +33,8 @@ means no recorded blocker, 2 with fresh reports means review is blocked.
 Invalid input produces a diagnostic. Check for argument errors before reading
 any old report. Nothing is approved or filed automatically.
 
+Classify [remaining checks](remaining-checks.md) by required environment, automation and release relevance.
+
 ## Optional local backlog
 
 Use `--tickets DIR` only after triage. Give each incomplete outcome one

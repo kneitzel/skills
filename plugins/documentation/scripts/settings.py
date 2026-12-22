@@ -91,7 +91,7 @@ def main(argv):
     docs = prefs.pop("documentation", {})
     build = prefs.pop("build", {})
     table("documentation", docs, ("index", "player_edition", "player_assets", "handbooks", "language", "modules", "topics",
-                                    "specification", "assessments", "junit_sources", "check_sources", "continuous"))
+                                    "specification", "assessments", "junit_sources", "check_sources", "continuous", "gap_register"))
     if ("specification" in docs) != ("assessments" in docs):
         parser.error("Configure documentation.specification and documentation.assessments together")
     for field in ("junit_sources", "check_sources"):
@@ -119,7 +119,7 @@ def main(argv):
     assets = docs.get("player_assets", [])
     if not isinstance(assets,list):
         parser.error("Expected a list of player assets")
-    for value in [docs["index"], *assets, *(docs[k] for k in ("player_edition", "handbooks", "specification", "assessments") if k in docs)]:
+    for value in [docs["index"], *assets, *(docs[k] for k in ("player_edition", "handbooks", "specification", "assessments", "gap_register") if k in docs)]:
         if not isinstance(value, str) or not value.strip() or Path(value).is_absolute() or not (repo / value).resolve().is_relative_to(repo):
             parser.error("Use a Project-relative documentation path")
     editions = build.setdefault("editions", ["internal"])

@@ -69,6 +69,16 @@ def main(argv):
              ["# Current documentation review", f"Traceability · {mode} · candidates require review"])
     rule_label, check_label = ("Regel", "Nachweis") if de else ("Rule", "Verification")
     affected = {}
+    gaps = product.gap_register()
+    if gaps and product.source("gap_register") in changes:
+        mapped.add(product.source("gap_register"))
+        for key in gaps:
+            rule = key.partition("/")[0]
+            if rule in rules:
+                reasons.setdefault(rule, []).append("remaining checks")
+    gaps = {key: gap for key, gap in gaps.items() if key.partition("/")[0] in reasons}
+    if gaps:
+        lines.append(product.gap_summary(gaps, de))
     unmapped = sorted(path.relative_to(c.ROOT).as_posix() for path in changes - mapped)
     if unmapped:
         lines.append(("**Nicht zugeordnete Änderungen prüfen**\n\n" if de else "**Inspect unmapped changes**\n\n") + "\n".join(f"- `{name}`" for name in unmapped))
@@ -106,5 +116,5 @@ def main(argv):
         lines.append("## Kapitel prüfen" if de else "## Review chapters")
         lines.extend(f"- [{name}]({c.local(c.ROOT / name, args.out)})" for name in sorted(chapters))
     c.write(args.out, {"impact.md": "\n\n".join(lines) + "\n",
-                       "scope.json": c.json_text(dict(rules=reasons, unmapped=unmapped, sections=affected, chapters=sorted(chapters)))})
+                       "scope.json": c.json_text(dict(rules=reasons, remaining_checks=gaps, unmapped=unmapped, sections=affected, chapters=sorted(chapters)))})
     return 2 if unmapped else 0

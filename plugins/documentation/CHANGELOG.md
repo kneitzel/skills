@@ -1,6 +1,14 @@
 # Documentation changelog
 
-## 0.2.0 (unreleased)
+## 0.3.0 (unreleased)
+
+Use the optional [remaining checks register](references/remaining-checks.md)
+to distinguish functional evidence from platform, device, manual, external
+and automated checks. Verification reconciles the register with incomplete
+outcomes and flags release blockers. Remove the `gap_register` setting
+before reverting to an older plugin. The Markdown table may stay in place.
+
+## 0.2.0
 
 [Continuous handbooks](references/handbooks.md) give application readers the
 full text in a single Markdown file per role. Set `continuous = true` only

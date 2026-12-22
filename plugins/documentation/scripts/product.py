@@ -30,6 +30,12 @@ def tables(path):
         elif block["t"] == "Table":
             if section == "functional-specification" and group:
                 c.require(described, f"Add a functional description before the rules for {group} in {path}")
+            if section == "remaining-checks" and "gap_register" in c.SETTINGS["documentation"]:
+                header = block["c"][3][1]
+                expected = ["outcome", *GAP_FIELDS]
+                c.require(len(header) == 1 and
+                          [c.plain(cell).strip().lower() for cell in header[0][1]] == expected,
+                          f"Check column order in remaining checks in {path}")
             for _, _, _, body in block["c"][4]:
                 for _, cells in body:
                     yield section, group, cells
@@ -165,3 +171,48 @@ def check_navigation():
 
 def source_config(field):
     return c.resolve(c.ROOT / "README.md", c.SETTINGS["documentation"][field])[0]
+
+
+GAP_KINDS = {"AUTOMATED_TEST", "PLATFORM_TEST", "DEVICE_TEST", "MANUAL_ACCEPTANCE", "EXTERNAL_INTEGRATION"}
+GAP_FIELDS = ("kind", "functional", "environment", "evidence", "steps", "acceptance", "automation", "release")
+
+
+def gap_register(results=None):
+    """Read project Markdown and reconcile it with incomplete outcomes at verification."""
+    if "gap_register" not in c.SETTINGS["documentation"]:
+        return {}
+    path = source("gap_register")
+    c.require(path in c.sources(), "Keep the gap register in the project documentation")
+    c.section(path, "remaining-checks")
+    gaps = {}
+    for section, _, cells in tables(path):
+        if section != "remaining-checks":
+            continue
+        key, *values = [c.plain(cell).strip() for cell in cells]
+        c.require(len(values) == len(GAP_FIELDS) and all(v and v not in {"-", "—"} for v in values),
+                  f"Fill all nine verification fields for {key}")
+        c.require(key and key not in gaps, f"Duplicate or empty check {key}")
+        gap = dict(zip(GAP_FIELDS, values))
+        for field, allowed in (("kind", GAP_KINDS),
+                               ("functional", {"Complete", "Partial", "Missing", "Unassessed"}),
+                               ("automation", {"automated", "assisted", "manual"}),
+                               ("release", {"blocking", "review", "advisory"})):
+            c.require(gap[field] in allowed, f"Invalid {field} for {key}")
+        gaps[key] = gap
+    if results is not None:
+        pending = {key for key, item in results.items() if item["status"] != "Complete"}
+        c.require(gaps.keys() == pending, f"Reconcile remaining checks {sorted(gaps.keys() ^ pending)}")
+        for key, gap in gaps.items():
+            c.require(gap["functional"] != "Complete" or results[key]["status"] == "Partial",
+                      f"Functional evidence requires at least a partial result for {key}")
+    return gaps
+
+
+def gap_summary(gaps, de):
+    """List pending environments without conflating automation and execution."""
+    if not gaps:
+        return ""
+    title = "Offene Prüfungen" if de else "Remaining checks"
+    return "## " + title + "\n\n" + "\n".join(
+        f"- {key} · {row['kind']} · {row['environment']} · {row['automation']} · {row['release']}"
+        for key, row in sorted(gaps.items()))

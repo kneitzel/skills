@@ -24,6 +24,8 @@ For libraries follow the [module conventions](plugins/documentation/references/l
 Try the [application example](examples/application/README.md) or the
 [two-module example](examples/modular/README.md) with the documented commands.
 
+Classify [remaining checks](plugins/documentation/references/remaining-checks.md) by required environment, automation and release relevance.
+
 ## Choose a starting point
 
 - **Changing an export?** Start with `document-ticket` before editing the first

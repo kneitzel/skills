@@ -5,6 +5,8 @@ description: Inventory or resume documentation for an existing product, includin
 
 # Establish a product baseline
 
+Follow the [remaining check conventions](../../references/remaining-checks.md). Inventory remaining checks by type and environment. Highlight missing platform, device and operator evidence separately from implementation work.
+
 Read the [product workflow](../../references/product.md). Establish one self-contained product specification, including architectural decisions. Preserve the active outcomes and local evidence. Inventory-only mode proposes this migration without edits.
 
 For each capability, identify who needs it, the goal, a normal scenario, related capabilities and a meaningful limit. Flag missing [functional descriptions](../../references/product.md#functional-descriptions) even when all rules have evidence. Confirm purpose with users or existing product material before generalizing from tests.

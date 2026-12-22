@@ -439,7 +439,12 @@ def main(argv):
                  fingerprint=snap.get("fingerprint"),planned=bool(args.plan),leads=leads,history=history,
                  capabilities=cards,removed=removed,questions=questions,warnings=warnings,
                  active=[] if mode=="A" else queue[:1] if mode=="B" else queue[:args.limit])
+    import product
     inventory,work = render(state,out,root,de)
+    gaps = product.gap_register()
+    if gaps:
+        state["remaining_checks"] = gaps
+        inventory += "\n" + product.gap_summary(gaps, de) + "\n"
     c.write(out, {"inventory.md":inventory,"work.md":work,"baseline.json":c.json_text(state),
                   "suggested.toml":toml_rows("capabilities",discovered,de),"review-template.toml":toml_rows("reviews",template,de)})
     if de:

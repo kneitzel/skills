@@ -5,6 +5,8 @@ description: Create or update current product specifications, implementation ref
 
 # Maintain Product Docs
 
+Follow the [remaining check conventions](../../references/remaining-checks.md). Update the functional status and the remaining acceptance procedure independently. Reconcile each incomplete ID with the project register and keep the original evidence scope when adding a runner.
+
 Read the [product workflow](../../references/product.md). Start with the specification. Reconcile the accepted change with its rules and architecture before implementation and verify the actual result at handoff. Update the product assessment, linked guides and reader paths together.
 
 Write the [functional description](../../references/product.md#functional-descriptions) before the rule table in each capability. Tell a short story in the reader’s terms. Explain the goal, use case, handoffs and limits. When rules change, revisit the story and its neighboring workflows. Keep the specific acceptance conditions in the rules.

@@ -5,6 +5,8 @@ description: Check documented rules against implementation and assertions, reass
 
 # Verify documentation
 
+Follow the [remaining check conventions](../../references/remaining-checks.md). Reconcile the register against every incomplete outcome. Check actual run evidence per host, distinguish a skipped check from a pass and report explicit release blockers.
+
 Read the [product workflow](../../references/product.md). Verify against the project specification and its local Markdown assessments. Ensure the evidence can be read after removing the workspace. Check each outcome and any unresolved decision.
 
 Review each [functional description](../../references/product.md#functional-descriptions) against the rules, actual usage and limits. Trace the scenario across capability boundaries. Flag unsupported promises and rules that contradict the described task. The parser detects missing prose only. Passing it cannot establish that the account is accurate or complete.

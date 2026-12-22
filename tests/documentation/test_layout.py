@@ -280,3 +280,60 @@ class Layout(unittest.TestCase):
         book.write_text(contents.replace("](#", "](another.md#"))
         (self.docs / "another.md").write_text("# Extra\n\n## Prepare" + text)
         self.verify("primary user chapters")
+
+    def register(self, kind="AUTOMATED_TEST", release="review"):
+        settings = self.docs / "handbooks/documentation.toml"
+        settings.write_text(settings.read_text().replace("[documentation]",
+                            '[documentation]\ngap_register = "docs/VERIFICATION.md"'))
+        self.settings.write_text(self.cli("settings", "--repo", "."))
+        book = self.docs / "VERIFICATION.md"
+        book.write_text(book.read_text() + "\n## Remaining checks\n\n"
+                        "| Outcome | Kind | Functional | Environment | Evidence | Steps | Acceptance | Automation | Release |\n"
+                        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"
+                        f"| EXP-01/header | {kind} | Missing | Linux | No check yet | Save | Header | assisted | {release} |\n")
+        return book
+
+    def test_gap_register_and_impact(self):
+        self.register()
+        self.verify()
+        report = json.loads((self.work / "checks/verification.json").read_bytes())
+        self.assertEqual({"AUTOMATED_TEST": 1}, report["check_counts"])
+        self.assertEqual("Missing", report["outcomes"]["EXP-01/header"]["status"])
+        self.cli("maintain-product-docs", "--settings", self.settings, "--rule", "EXP-01",
+                 "--out", self.work / "impact")
+        self.assertIn("EXP-01/header", (self.work / "impact/impact.md").read_text())
+
+    def test_blocking_acceptance(self):
+        self.register("DEVICE_TEST", "blocking")
+        self.cli("verify-documentation", "--settings", self.settings, "--out", self.work / "checks", status=2)
+        report = json.loads((self.work / "checks/verification.json").read_bytes())
+        self.assertIn("EXP-01/header · Missing", report["blockers"])
+
+    def test_unknown_gap_kind(self):
+        self.register("unknown")
+        self.verify("Invalid kind")
+
+    def test_orphan_acceptance(self):
+        book = self.register()
+        book.write_text(book.read_text().replace("EXP-01/header | AUTOMATED", "EXP-01/obsolete | AUTOMATED"))
+        self.verify("Reconcile remaining checks")
+
+    def test_empty_gap_step(self):
+        book = self.register()
+        book.write_text(book.read_text().replace(" | Save | Header |", " | | Header |"))
+        self.verify("nine verification fields")
+
+    def test_missing_is_not_functionally_verified(self):
+        book = self.register()
+        book.write_text(book.read_text().replace("Missing | Linux", "Complete | Linux"))
+        self.verify("Functional evidence")
+
+    def test_swapped_gap_fields(self):
+        book = self.register()
+        book.write_text(book.read_text().replace("Environment | Evidence", "Evidence | Environment"))
+        self.verify("Check column order")
+
+    def test_duplicate_gap(self):
+        book = self.register()
+        book.write_text(book.read_text() + book.read_text().splitlines()[-1] + "\n")
+        self.verify("Duplicate or empty check")

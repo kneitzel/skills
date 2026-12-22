@@ -24,6 +24,8 @@ For libraries and applications see the [module and topic conventions](references
 other automated checks and manual procedures by stable ID. Verification
 reports missing mappings separately from the assessed results.
 
+Classify [remaining checks](references/remaining-checks.md) by required environment, automation and release relevance.
+
 ## Choosing the documentation structure
 
 Use [continuous handbooks](references/handbooks.md) for applications.
