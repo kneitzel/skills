@@ -1,0 +1,9 @@
+[documentation]
+specification = "docs/SPECIFICATION.md"
+assessments = "docs/VERIFICATION.md"
+modules = "maven"
+topics = true
+handbooks = "docs/handbooks/editions.toml"
+
+[build]
+editions = ["internal", "user", "specification"]

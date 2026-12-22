@@ -90,7 +90,27 @@ def main(argv):
     prefs = read(args.project) if args.project else read(project) if project.exists() else {}
     docs = prefs.pop("documentation", {})
     build = prefs.pop("build", {})
-    table("documentation", docs, ("index", "player_edition", "player_assets", "handbooks", "language"))
+    table("documentation", docs, ("index", "player_edition", "player_assets", "handbooks", "language", "modules", "topics",
+                                    "specification", "assessments", "junit_sources", "check_sources", "continuous"))
+    if ("specification" in docs) != ("assessments" in docs):
+        parser.error("Configure documentation.specification and documentation.assessments together")
+    for field in ("junit_sources", "check_sources"):
+        if field in docs:
+            patterns = docs[field]
+            if not isinstance(patterns, list) or not patterns or not all(
+                    isinstance(s, str) and s.strip() and not Path(s).is_absolute()
+                    and ".." not in Path(s).parts for s in patterns):
+                parser.error(f"Set documentation.{field} to a list of project-relative patterns")
+    if not isinstance(docs.get("continuous", False), bool):
+        parser.error("Use a boolean for documentation.continuous")
+    if docs.get("continuous") and ("specification" not in docs or docs.get("topics")):
+        parser.error("Continuous manuals need a central specification and no topic tree")
+    if not isinstance(docs.get("topics", False), bool):
+        parser.error("Use a boolean for documentation.topics")
+    if "modules" in docs and docs["modules"] != "maven":
+        names = docs["modules"]
+        if not isinstance(names, list) or not names or not all(isinstance(n, str) for n in names):
+            parser.error("Use maven or a list of module directories")
     table("build", build, ("editions",))
     language = docs.setdefault("language", "en")
     if language not in ("en", "de"):
@@ -99,7 +119,7 @@ def main(argv):
     assets = docs.get("player_assets", [])
     if not isinstance(assets,list):
         parser.error("Expected a list of player assets")
-    for value in [docs["index"], *assets, *(docs[k] for k in ("player_edition", "handbooks") if k in docs)]:
+    for value in [docs["index"], *assets, *(docs[k] for k in ("player_edition", "handbooks", "specification", "assessments") if k in docs)]:
         if not isinstance(value, str) or not value.strip() or Path(value).is_absolute() or not (repo / value).resolve().is_relative_to(repo):
             parser.error("Use a Project-relative documentation path")
     editions = build.setdefault("editions", ["internal"])
@@ -108,6 +128,8 @@ def main(argv):
         parser.error("Specify distinct supported editions and configure the player edition if selected")
     if set(editions).intersection(HANDBOOKS) and not docs.get("handbooks"):
         parser.error("Configure documentation.handbooks for the selected editions")
+    if docs.get("continuous") and not set(editions).intersection({"user", "player", "operator", "developer", "integration"}):
+        parser.error("Select an audience for continuous manuals")
     review = resolve(workspace, prefs, read(args.run) if args.run else {})
     print(json.dumps(dict(project=repo.name, repo=str(repo), documentation=docs, build=build, review=review),
                      indent=2, ensure_ascii=False))

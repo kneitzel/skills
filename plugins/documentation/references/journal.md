@@ -1,5 +1,7 @@
 # Ticket evidence with Python 3.11+ and Git
 
+Before implementation compare the requested change with the current product specification. Keep the journal and change proposal outside the product. See the [product workflow](product.md).
+
 Use the [sample ticket](../templates/ticket.md) or an existing local Markdown
 file. In these examples replace SUITE with the absolute path to the bundled
 `scripts/suite.py`, SETTINGS with a new JSON path and OUT with a dedicated

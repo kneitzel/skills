@@ -1,5 +1,7 @@
 """Find candidate chapters to edit. Use --rule for direct scope and --changed for changed paths."""
 import common as c
+import layout
+import product
 from urllib.parse import urlsplit, unquote
 
 
@@ -22,6 +24,13 @@ def main(argv):
         changes.add(path)
     reasons = {rule: ["direct"] for rule in selected}
     mapped = set()
+    if "specification" in c.SETTINGS["documentation"]:
+        for field in ("specification", "assessments"):
+            path = product.source(field)
+            if path in changes:
+                for key in selected or rules.keys():
+                    reasons.setdefault(key, []).append(field)
+                mapped.add(path)
     if mode != "explicit":
         for key, (path, cells) in checks.items():
             for n in c.nodes(cells):
@@ -35,9 +44,17 @@ def main(argv):
                         reasons.setdefault(key, []).append("file " + changed.relative_to(c.ROOT).as_posix())
                         mapped.add(changed)
         for key, (path, _) in rules.items():
-            if path in changes:
+            if path in changes and "specification" not in c.SETTINGS["documentation"]:
                 reasons.setdefault(key, []).append("specification file")
                 mapped.add(path)
+    if mode != "inferred" and changes:
+        import test_links
+        for key, path, start, _, _, method in test_links.linked_checks(changes):
+            rule = key.partition("/")[0]
+            c.require(rule in rules, f"Unknown requirement ID {key} at {path}:{start}")
+            reason = f"test {path.relative_to(c.ROOT).as_posix()}:{start} {method}".rstrip()
+            reasons.setdefault(rule, []).append(reason)
+            mapped.add(path)
     if mode != "inferred":
         for (path, anchor), (_, _, links) in sections.items():
             if path in changes:
@@ -58,7 +75,7 @@ def main(argv):
     for rule in sorted(reasons):
         path, cells = rules[rule]
         lines.extend([f"## {rule}", ", ".join(reasons[rule]),
-                      f"[{rule_label}]({c.local(path,args.out,'functional-specification')}) · {c.plain(cells[2])}"])
+                      f"[{rule_label}]({c.local(path,args.out,product.rule_anchor(rule))}) · {c.plain(cells[2])}"])
         if rule in checks:
             source, row = checks[rule]
             lines.append(f"[{check_label}]({c.local(source,args.out,'verification-by-rule')})")
@@ -77,6 +94,17 @@ def main(argv):
             if rule in related:
                 affected.setdefault(rule, []).append(name)
                 lines.append(f"- [ ] [{name}]({c.local(key[0],args.out,key[1])}) · {kind} · {', '.join(audience)}")
+    chapters = set()
+    owners = {product.rule_anchor(key) for key in reasons} if "specification" in c.SETTINGS["documentation"] else set()
+    for module, entry in layout.entries():
+        if entry.parent.name in owners:
+            chapters.add(entry.relative_to(c.ROOT).as_posix())
+        for path in changes:
+            if path.is_relative_to(entry.parent) or (module and path.is_relative_to(c.ROOT / module)):
+                chapters.add(entry.relative_to(c.ROOT).as_posix())
+    if chapters:
+        lines.append("## Kapitel prüfen" if de else "## Review chapters")
+        lines.extend(f"- [{name}]({c.local(c.ROOT / name, args.out)})" for name in sorted(chapters))
     c.write(args.out, {"impact.md": "\n\n".join(lines) + "\n",
-                       "scope.json": c.json_text(dict(rules=reasons, unmapped=unmapped, sections=affected))})
+                       "scope.json": c.json_text(dict(rules=reasons, unmapped=unmapped, sections=affected, chapters=sorted(chapters)))})
     return 2 if unmapped else 0

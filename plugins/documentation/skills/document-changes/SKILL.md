@@ -5,6 +5,16 @@ description: Build an effort or release change overview across tickets and indep
 
 # Document Changes
 
+Read the [product workflow](../../references/product.md). Before completion reconcile every accepted change with the current product specification. Incorporate architectural decisions and effects on evidence. Record rejected alternatives, ticket history and reviews only in the external tracker.
+
+Compare the integrated result with the [functional descriptions](../../references/product.md#functional-descriptions) and rules in each affected project. Check that the end-to-end task, its boundaries and dependencies still make sense after combined or reverted changes. Reconcile any drift before closing the effort.
+
+Reconcile [test links](../../references/test-links.md) per project after integration. Check removed or renamed rules, missing tests, changed line links and any new manual-only or unmapped rules. Keep identical IDs in different products separate.
+
+Reconcile moved handbook sections and upstream links across checkouts. Report splits, intentional exceptions, dropped duplicates and effects on readers. Check that the integrated application still has one primary manual per audience.
+
+Follow the [product layout](../../references/layout.md). Group integrated changes by product, module and workflow. Reconcile moves, stable IDs and downstream references across the exact landed ranges.
+
 Resolve `../../scripts/suite.py` from this skill directory. In the following commands, replace `DOC` with the Python 3.11+ interpreter, `-I` and the quoted absolute path to that script. Keep the caller’s working directory. Read [command inputs](../../references/commands.md) before the first run. Stop on invalid inputs and report any unavailable evidence.
 
 ## Reconcile a complete effort

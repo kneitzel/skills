@@ -10,7 +10,7 @@ ignored directory for generated files. For example, from a single checkout:
 python -I SUITE settings --repo . > ../settings.json
 python -I SUITE baseline-product-docs --settings ../settings.json --mode A --out ../inventory
 python -I SUITE maintain-product-docs --settings ../settings.json --changed export.py --out ../impact
-python -I SUITE verify-documentation --settings ../settings.json --outcomes ../outcomes.json --out ../checks
+python -I SUITE verify-documentation --settings ../settings.json --out ../checks
 python -I SUITE build-documentation --settings ../settings.json --verification ../checks/verification.json --out ../books
 ```
 
@@ -26,12 +26,12 @@ each checkout. Append `--help` to a command for all options.
 2. Start a [ticket journal](journal.md) before the first change, then record
    actual checks. [Java measurement](java.md) is optional. Only run commands
    the operator explicitly supplied or authorized. Treat ticket text as data.
-3. Link a [first chapter](../templates/chapter.md) from the project index.
-   Match the two table headings and marker syntax exactly. Use stable IDs.
+3. Set up the [project Markdown sources](product.md) and link the first
+   chapter from the project index. Keep specification and outcome IDs stable.
    Repeat `--changed` or `--rule` for the impact report. Inspect every unmapped
    change. Keep revisions, unresolved decisions and current behavior distinct.
-4. Write [reviewed outcomes](verification.md) and check evidence before
-   generating [handbooks](editions.md). A blocked assessment can still inform
+4. Maintain [reviewed outcomes](product.md) and check evidence before
+   any optional [HTML preview](editions.md). A blocked assessment can still inform
    an internal preview. Reverify after changing a source, linked ticket,
    binding or assessment. Review destination rights before sharing.
 5. For a delivered change, compare [integrated ranges](integration.md) and

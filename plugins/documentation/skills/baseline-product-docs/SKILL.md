@@ -5,6 +5,16 @@ description: Inventory or resume documentation for an existing product, includin
 
 # Establish a product baseline
 
+Read the [product workflow](../../references/product.md). Establish one self-contained product specification, including architectural decisions. Preserve the active outcomes and local evidence. Inventory-only mode proposes this migration without edits.
+
+For each capability, identify who needs it, the goal, a normal scenario, related capabilities and a meaningful limit. Flag missing [functional descriptions](../../references/product.md#functional-descriptions) even when all rules have evidence. Confirm purpose with users or existing product material before generalizing from tests.
+
+Inventory [test links](../../references/test-links.md) by product rule. Distinguish automated, manual-only and unmapped behavior. Inspect actual assertions before adding IDs. Leave purely technical checks independent.
+
+Classify the product before assigning chapters. For an application, map the same workflow across continuous handbooks by rule and stable section ID. Keep reusable libraries organized by module. Flag duplicated short and long instructions.
+
+Follow the [product layout](../../references/layout.md). Inventory separately usable modules, workflows, missing entry points and legacy trees. Propose owners for shared facts before moving chapters.
+
 Read the project's instructions and any existing documentation, glossary and
 decisions. Identify the selected checkout, scope, revision and differences
 between local, integrated and released behavior. Preserve local changes.

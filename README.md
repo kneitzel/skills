@@ -17,6 +17,13 @@ and the settings I use for local reviews and handbooks.
 You can also run Documentation independently with one Git project or several
 checkouts. The commands work with local files and any issue tracker.
 
+Start with the [project specification, assessment and handbook workflow](plugins/documentation/references/product.md).
+For applications use [continuous Markdown handbooks](plugins/documentation/references/handbooks.md).
+For libraries follow the [module conventions](plugins/documentation/references/layout.md).
+
+Try the [application example](examples/application/README.md) or the
+[two-module example](examples/modular/README.md) with the documented commands.
+
 ## Choose a starting point
 
 - **Changing an export?** Start with `document-ticket` before editing the first

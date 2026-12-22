@@ -1,5 +1,7 @@
 # Reconcile delivered work
 
+Consolidate accepted requirements and decisions in each project. Keep the historical overview in the external tracker. See the [product workflow](product.md).
+
 Run `document-changes --manifest changes.toml --out reports/integration`.
 Add `--settings resolved.json` for language and presentation. Resolve all
 paths from the working directory. Use full commit IDs. Replace the illustrative

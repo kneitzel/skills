@@ -1,0 +1,7 @@
+[user]
+title = "Export a table"
+contents = "docs/handbooks/user.md"
+
+[specification]
+title = "Table export"
+chapters = ["docs/SPECIFICATION.md"]
