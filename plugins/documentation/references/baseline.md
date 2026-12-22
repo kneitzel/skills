@@ -1,5 +1,7 @@
 # Inventory and resume an existing product
 
+Inventory the product specification and per-rule assessments before suggesting chapters. See the [product workflow](product.md).
+
 Use Python 3.11 or newer, Git for checkouts and Pandoc for Markdown. Commands
 below assume the current directory is the target repository. Replace
 `SUITE` with the absolute path to the plugin's `scripts/suite.py`. Use a fresh

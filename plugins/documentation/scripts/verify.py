@@ -131,7 +131,12 @@ def main(argv):
     prefs = c.load(args)
     rules, checks = c.check_sources()
     mode = prefs["test_gaps.mode"]["value"]
-    data = c.json.loads(args.outcomes.read_text(encoding="utf-8")) if args.outcomes else {}
+    if "assessments" in c.SETTINGS["documentation"]:
+        import product
+        c.require(not args.outcomes, "Edit the product assessments instead of overriding them with --outcomes")
+        data = product.assessment()
+    else:
+        data = c.json.loads(args.outcomes.read_text(encoding="utf-8")) if args.outcomes else {}
     c.require(isinstance(data, dict) and set(data) <= {"outcomes", "decisions", "fingerprint"}, "Unknown evidence fields")
     fingerprint = c.fingerprint()
     c.require(data.get("fingerprint", fingerprint) == fingerprint, "Stale documentation assessment")
@@ -190,6 +195,10 @@ def main(argv):
                     if de else f"Exercise {key} from the specified initial state and assert {item['summary']}")
                 findings[key]["proposal"] = proposal
                 lines.append(("Prüfvorschlag · " if de else "Proposed check · ") + proposal)
+    inventory = None
+    if "junit_sources" in c.SETTINGS["documentation"] or "check_sources" in c.SETTINGS["documentation"]:
+        import test_links
+        inventory = test_links.review(rules, results, blockers, lines, args.out, de)
     counts = dict(Counter(item["status"] for item in results.values()))
     lines.insert(1, " · ".join(f"{counts.get(s, 0)} {s}" for s in STATES))
     heading = "Hindernisse für die Freigabe" if de else "Review blockers"
@@ -199,6 +208,8 @@ def main(argv):
     report = dict(fingerprint=fingerprint, inputs=c.input_hashes([args.journal, args.outcomes, *links.values(), *sorted(inputs)]),
                   outcomes=results, counts=counts, findings=findings,
                   blockers=blockers, decisions=data.get("decisions", {}))
+    if inventory is not None:
+        report["test_links"] = inventory
     if args.tickets:
         report["tickets"] = {key: str(path) for key, path in links.items()}
     c.write(args.out, {"verification.md": "\n\n".join(lines)+"\n", "verification.json": c.json_text(report)})

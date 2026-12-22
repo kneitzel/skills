@@ -15,7 +15,7 @@ def cases(suite):
 
 def needs_java(test):
     return test.id().startswith("test_java.") or test.id().endswith(
-        (".test_journal_and_live_java", ".test_planned_java_file"))
+        (".test_junit_method_tags", ".test_journal_and_live_java", ".test_planned_java_file"))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 # Reviewing outcomes
 
+Use project Markdown by default. The separate JSON format below applies only to legacy checkouts without a configured assessment page. See the [product workflow](product.md).
+
 Each product rule needs an entry under both `Functional specification`
 and `Verification by rule`. Use the same rule ID in each table's first
 column and at least three columns per table. Check local links and line

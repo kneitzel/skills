@@ -66,16 +66,27 @@ def files(root, git):
 def discover(root, index, git, de):
     """Report leads from both the documentation and implementation, even without an index."""
     candidates, leads, markers = {}, {}, []
+    central = c.SETTINGS["documentation"].get("specification")
+    continuous = c.SETTINGS["documentation"].get("continuous")
+    if continuous:
+        import product
+        owners = product.contract()[1]
     for name, path in files(root, git):
         suffix = path.suffix.lower()
         if suffix == ".md" and (path == root / "README.md" or path.is_relative_to(index.parent)):
+            parts = path.relative_to(index.parent).parts if path.is_relative_to(index.parent) else ()
+            owner = parts[1] if (len(parts) >= 3 and parts[0] in ("modules", "topics")
+                                 and c.SETTINGS["documentation"].get(parts[0])) else None
             blocks = c.document(path)["blocks"]
             leads[name] = dict(kind="documentation", signals=[])
+            section = None
             for i, block in enumerate(blocks):
                 if block["t"] != "Header":
                     continue
                 inlines = block["c"][2]
                 anchor = block["c"][1][0]
+                if block["c"][0] <= 2:
+                    section = anchor
                 title = c.plain(inlines)
                 marker = None
                 if i+1 < len(blocks) and c.comment(blocks[i+1], "doc"):
@@ -84,13 +95,27 @@ def discover(root, index, git, de):
                         markers.append(f"Ungültige Markierung in {name}#{anchor}" if de else f"Check malformed marker in {name}#{anchor}")
                 if (path == root/"README.md" and block["c"][0] in (2,3)) or marker:
                     leads[name]["signals"].append([anchor, title])
-                if marker and marker[2] == "task":
-                    key = marker[1].split(".")[0]
+                if continuous and marker and i + 2 < len(blocks) and c.comment(blocks[i + 2], "relates"):
+                    view = {"task": "user", "implementation": "implementation",
+                            "troubleshooting": "operations"}.get(marker[2])
+                    if view:
+                        for rule in c.RULE.findall(blocks[i + 2]["c"][1]):
+                            if rule in owners:
+                                candidates.setdefault(owners[rule], {}).setdefault(view, name + "#" + anchor)
+                elif marker and not continuous and marker[2] == "task":
+                    key = owner or marker[1].split(".")[0]
                     item = candidates.setdefault(key, {})
                     item.setdefault("user",name+"#"+anchor)
-                if anchor == "functional-specification" and path != index:
+                if name == central and block["c"][0] == 3 and section == "functional-specification":
+                    candidates.setdefault(anchor, {})["spec"] = name + "#" + anchor
+                if not central and anchor == "functional-specification" and path != index:
                     key = path.parent.name if path.stem.lower() == "readme" else path.stem
-                    candidates.setdefault(key, {})["spec"] = name + "#" + anchor
+                    candidate = candidates.setdefault(owner or key, {})
+                    if "spec" in candidate:
+                        markers.append(("Weitere Spezifikation prüfen" if de else "Review additional specification")
+                                       + f" · {name}#{anchor}")
+                    else:
+                        candidate["spec"] = name + "#" + anchor
             continue
         if suffix not in CODE and path.name not in ("pom.xml","package.json","Cargo.toml","pyproject.toml"):
             continue
@@ -119,11 +144,24 @@ def discover(root, index, git, de):
         if slug in used:
             slug += "-" + hash_value(key)[:8]
         used.add(slug)
-        for view, leaf in (("implementation","implementation.md"),("user","guide.md"),("operations","operations.md")):
-            path = index.parent / key / leaf
+        if continuous and "spec" in values:
+            values["verification"] = c.SETTINGS["documentation"]["assessments"] + "#" + key
+        spec = values.get("spec", "").partition("#")[0]
+        folder = (root / spec).parent if spec else index.parent / key
+        if folder == index.parent:
+            folder /= key
+            if central:
+                for group in ("modules", "topics"):
+                    candidate = index.parent / group / key
+                    if (candidate / "README.md").is_file():
+                        folder = candidate
+                        break
+        for view, leaf in (("implementation","implementation.md"),("user","guide.md"),("operations","operations.md"),
+                           ("verification", "verification.md")):
+            path = folder / leaf
             if path.relative_to(root).as_posix() in leads:
                 values[view] = path.relative_to(root).as_posix()
-        if "operations" in values:
+        if "operations" in values and "verification" not in values:
             try:
                 c.section(root/values["operations"], "verification-by-rule")
                 values["verification"] = values["operations"] + "#verification-by-rule"
@@ -345,6 +383,13 @@ def main(argv):
     c.require(old.get("checkout", str(root)) == str(root), "Use one baseline directory per checkout")
     de = c.SETTINGS["documentation"].get("language", "en") == "de"
     discovered,leads,warnings = discover(root,index,git,de)
+    import layout
+    for module, entry in layout.entries():
+        kind = str(module) if module else ("Thema" if de else "Topic")
+        status = "✓" if entry.is_file() else ("fehlt" if de else "missing")
+        warnings.append(f"- {kind} → `{entry.relative_to(root).as_posix()}` ({status})")
+        if module and (root / module / "docs").is_dir():
+            warnings.append(f"- {'Migration prüfen' if de else 'Review migration'} · `{module}/docs/`")
     rows = discovered
     if args.plan:
         plan = c.tomllib.loads(args.plan.read_text(encoding="utf-8"))

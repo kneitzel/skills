@@ -1,5 +1,7 @@
 # Choosing local HTML editions
 
+For applications see [continuous handbooks](handbooks.md). Markdown handbooks work directly in a checkout. The HTML options below are optional. For a role with a contents page, replace sections and appendix arrays with one contents path. See the [product workflow](product.md).
+
 The default `internal` edition contains all indexed Markdown and review
 blockers. Keep it private. Add the following to the project settings
 before resolving a fresh snapshot and verifying the sources.

@@ -1,0 +1,15 @@
+[user]
+title = "User guide"
+contents = "docs/USER_GUIDE.md"
+
+[operator]
+title = "Operations"
+contents = "docs/OPERATIONS.md"
+
+[developer]
+title = "Development"
+contents = "docs/DEVELOPMENT.md"
+
+[specification]
+title = "Product specification"
+chapters = ["docs/SPECIFICATION.md"]

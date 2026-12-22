@@ -72,11 +72,21 @@ def resolve(origin, url):
 
 def rule_rows(anchor):
     """Read the leading ID from the first cell of each rule table."""
-    rows = {}
+    central = anchor == "functional-specification" and "specification" in SETTINGS["documentation"]
+    if central:
+        import product
+        rows = product.contract()[0].copy()
+    else:
+        rows = {}
     for path in sources():
+        if central and path == product.source("specification"):
+            continue
         active = False
         for block in document(path)["blocks"]:
             if block["t"] == "Header":
+                if (active and anchor == "verification-by-rule" and block["c"][0] > 2
+                        and SETTINGS["documentation"].get("continuous")):
+                    continue
                 active = block["c"][1][0] == anchor
             elif active and block["t"] == "Table":
                 if path == INDEX and plain(block["c"][3][1][0][1][0]) not in ("ID", "Rule"):
@@ -85,6 +95,7 @@ def rule_rows(anchor):
                 for _, _, _, body in block["c"][4]:
                     for _, cells in body:
                         key = plain(cells[0]).partition(" · ")[0]
+                        require(not central, f"Move {key} from {path} to the product specification")
                         if anchor == "functional-specification":
                             require(RULE.fullmatch(key), f"Invalid rule ID {key} in {path}")
                         if RULE.fullmatch(key):
@@ -146,6 +157,10 @@ def outline(index, heading):
 
 
 def selection(config):
+    if "specification" in SETTINGS["documentation"] and "appendix" not in config:
+        import product
+        order = product.reading_order({"contents": config["contents"].partition("#")[0]}, catalog()[0])
+        config = {**config, "appendix": order.get("appendix", [])}
     require(set(config) == {"contents", "audience", "appendix", "link_only"},
             "Expected contents, audience, appendix and link_only")
     require(config["audience"] == "player", "This template is for the player edition")
@@ -175,6 +190,8 @@ def selection(config):
         require(config["audience"] in audience and kind in allowed,
                 f"Wrong audience or section kind at {key}")
         selected.add(key)
+    import layout
+    layout.check_selection("player", "player", {"task"}, by_source, selected | links)
     return contents, queue, task_count, selected, links
 
 
@@ -239,9 +256,21 @@ def fingerprint():
         from ticket import snapshot
         digest.update(snapshot(ROOT)["fingerprint"].encode())
     paths = sources()
+    if "modules" in SETTINGS["documentation"]:
+        import layout
+        selection = SETTINGS["documentation"]["modules"]
+        if selection == "maven":
+            paths.append(ROOT / "pom.xml")
+        for module in layout.modules(selection).values():
+            intro = module / "README.md"
+            require(intro.is_file() and not intro.is_symlink(), f"Missing module introduction {intro}")
+            paths.append(intro)
     for field in ("player_edition", "handbooks"):
         if field in SETTINGS["documentation"]:
             paths.append(resolve(ROOT / "README.md", SETTINGS["documentation"][field])[0])
+    if "junit_sources" in SETTINGS["documentation"] or "check_sources" in SETTINGS["documentation"]:
+        import test_links
+        paths.extend(sorted(test_links.sources()))
     for path in paths:
         digest.update(str(path.relative_to(ROOT)).encode() + b"\0" + sha256(path.read_bytes()).digest())
     return digest.hexdigest()
@@ -295,6 +324,11 @@ def check_sources():
         for node in nodes(document(path)["blocks"]):
             if node.get("t") in ("Link", "Image"):
                 check_link(path, node["c"][-1][0])
+    import layout
+    layout.check()
+    if "specification" in SETTINGS["documentation"]:
+        import product
+        product.check_navigation()
     return rules, checks
 
 

@@ -1,0 +1,9 @@
+[documentation]
+continuous = true
+index = "docs/README.md"
+specification = "docs/SPECIFICATION.md"
+assessments = "docs/VERIFICATION.md"
+handbooks = "docs/handbooks/editions.toml"
+
+[build]
+editions = ["internal", "user", "operator", "developer", "specification", "coverage"]

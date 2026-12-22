@@ -1,5 +1,7 @@
 """Render local HTML editions from a matching verification record. Never publish."""
 import common as c
+import layout
+import product
 from settings import EDITIONS, HANDBOOKS
 from html import escape
 from html.parser import HTMLParser
@@ -78,13 +80,25 @@ def internal(out, report):
     toc = STRINGS[lang][0]
     contents = [f'<nav id="contents"><strong>{toc}</strong><ol>']
     articles = []
+    current = None
     for path in paths:
-        name = escape(path.relative_to(c.ROOT).as_posix())
+        rel = path.relative_to(c.ROOT)
+        parts = rel.parts[len(c.INDEX.parent.relative_to(c.ROOT).parts):]
+        group = "/".join(parts[:2]) if len(parts) >= 3 and parts[0] in ("modules", "topics") else None
+        if group != current:
+            if current:
+                contents.append("</ol></li>")
+            if group:
+                contents.append(f"<li>{escape(group)}<ol>")
+            current = group
+        name = escape(rel.as_posix())
         ident = targets[path,""]
         contents.append(f'<li><a href="#{ident}">{name}</a></li>')
         blocks = c.deepcopy(c.document(path)["blocks"])
         html = render_doc(path, blocks, targets, out)
         articles.append(f'<article id="{ident}"><a href="#contents">{toc}</a>{html}</article>')
+    if current:
+        contents.append("</ol></li>")
     title = "Interne Vorschau" if lang == "de" else "Internal preview"
     return page(c.ROOT.name + " · " + title, warnings(report, lang) + "".join(contents) +
                 "</ol></nav>" + "".join(articles), lang)
@@ -170,6 +184,8 @@ def selected_sections(role, config, ids, catalog, appendix_label):
     main = items(config, "sections")
     c.require(main, f"Empty {role} handbook")
     names = main + items(config, "appendix")
+    classified = {*names, *items(config, "link_only")}
+    layout.check_selection(role, audience, primary, catalog, {ids[n] for n in classified if n in ids})
     for i, name in enumerate(names):
         c.require(name in ids, f"Unknown {role} section {name}")
         path, anchor = key = ids[name]
@@ -219,12 +235,26 @@ def specifications(config, result_label):
 
 def handbook(role, config, out, report):
     spec = role == "specification"
+    if not spec and "contents" in config:
+        config = product.reading_order(config, c.catalog()[0])
     fields = {"title", "lang", "references", "link_only"} | ({"chapters"} if spec else {"sections", "appendix"})
     c.require(isinstance(config, dict) and config.keys() <= fields, f"Review unknown fields in {role}")
     title, lang = config.get("title"), config.get("lang", project_language())
     c.require(isinstance(title, str) and title.strip() and lang in STRINGS, f"Check title and lang for {role}")
     contents, prev, following, appendix, expected = STRINGS[lang]
     ids, catalog = c.catalog()
+    if spec and "specification" in c.SETTINGS["documentation"]:
+        path = product.source("specification")
+        blocks = c.deepcopy(c.document(path)["blocks"])
+        targets = {(path, b["c"][1][0]): b["c"][1][0] for b in blocks if b["t"] == "Header"}
+        for block in blocks:
+            if block["t"] == "Table":
+                for _, _, _, body in block["c"][4]:
+                    for attrs, cells in body:
+                        key = c.plain(cells[0])
+                        if c.RULE.fullmatch(key):
+                            attrs[0] = key
+        return page(title, warnings(report, lang) + render_doc(path, blocks, targets, out), lang)
     queue = list(specifications(config, expected) if spec else selected_sections(role, config, ids, catalog, appendix))
     targets = {key: "section-" + name for key, name, _, _ in queue}
     c.require(len(queue) == len(targets), f"Repeated {role} selection")

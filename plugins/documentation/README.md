@@ -17,6 +17,20 @@ the underlying assertions and sources before accepting a claim. A generated
 preview is never an approval. Keep evidence private. A client may send
 context to its model provider according to its own configuration.
 
+Start with the [project specification, assessment and handbook workflow](references/product.md).
+For libraries and applications see the [module and topic conventions](references/layout.md).
+
+[Link tests to requirements](references/test-links.md) to find JUnit methods,
+other automated checks and manual procedures by stable ID. Verification
+reports missing mappings separately from the assessed results.
+
+## Choosing the documentation structure
+
+Use [continuous handbooks](references/handbooks.md) for applications.
+The reader can start at the first page and follow the task in the same file.
+For libraries use [module chapters](references/layout.md) with a shared
+specification and verification. Both forms use the same commands and markers.
+
 ## Local clients
 
 After registering the catalog, use `codex plugin add documentation@kneitzel`
