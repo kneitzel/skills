@@ -313,6 +313,9 @@ def coverage(out, report):
                 c.require(str(path) in report["inputs"], "Reverify local evidence from the original directory")
                 link = c.local(path, out, c.unquote(u.fragment))
             label += f' · <a href="{escape(link)}">{evidence}</a>'
+        if gap := report.get("remaining_checks", {}).get(key):
+            label += " · " + " · ".join(escape(gap[field]) for field in
+                                        ("kind", "functional", "environment", "automation", "release"))
         proposal = escape(report["findings"].get(key,{}).get("proposal",""))
         if profile == "C" and proposal:
             body.append(f"<details><summary>{label}</summary>{proposal}</details>")

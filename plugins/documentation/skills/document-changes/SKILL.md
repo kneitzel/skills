@@ -5,6 +5,8 @@ description: Build an effort or release change overview across tickets and indep
 
 # Document Changes
 
+Follow the [remaining check conventions](../../references/remaining-checks.md). Compare the gap registers before and after the change. List new automation separately from newly demonstrated environments. Preserve release relevance and remaining acceptance owners in the review.
+
 Read the [product workflow](../../references/product.md). Before completion reconcile every accepted change with the current product specification. Incorporate architectural decisions and effects on evidence. Record rejected alternatives, ticket history and reviews only in the external tracker.
 
 Compare the integrated result with the [functional descriptions](../../references/product.md#functional-descriptions) and rules in each affected project. Check that the end-to-end task, its boundaries and dependencies still make sense after combined or reverted changes. Reconcile any drift before closing the effort.

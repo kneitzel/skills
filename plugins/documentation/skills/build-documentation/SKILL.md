@@ -5,6 +5,8 @@ description: Maintain linked Markdown handbooks for each reader. Optionally prev
 
 # Build documentation
 
+Follow the [remaining check conventions](../../references/remaining-checks.md). Check that a reader can reach the remaining checks, including environment and release relevance, from the handbook. Keep incomplete outcomes visible in any requested coverage preview.
+
 Read the [product workflow](../../references/product.md). Maintain the role handbooks as ordered links to existing Markdown. Validate the paths, anchors and audiences without building HTML. Stop here for ordinary documentation work. Only follow the HTML preview steps below when requested.
 
 Check that the specification index leads readers from a recognizable task to its [functional description](../../references/product.md#functional-descriptions) before the rule table. Keep that context with the rules in any requested specification preview. Link to the authoritative section from handbooks where useful.

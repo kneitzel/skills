@@ -5,6 +5,8 @@ description: Start a ticket journal before changing code, record checks as work 
 
 # Document a ticket
 
+Follow the [remaining check conventions](../../references/remaining-checks.md). Record one outcome per unresolved check. Enter the environment, prior evidence, repeatable steps, acceptance criteria, automation level and release relevance before work. Record exact hosts and skipped checks in the review.
+
 Read the [product workflow](../../references/product.md). Read the current specification first. Identify affected rules, decisions and unknowns. Keep the ticket, proposal, journal and historical review in the external workspace. Record which accepted changes must reach the product before closing.
 
 Start with the [functional description](../../references/product.md#functional-descriptions) above the affected rules. State whose task changes, how the intended result or boundary changes, and which related workflows need review. Cite the section and existing rule IDs in the proposal. Reconcile both at handoff.

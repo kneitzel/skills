@@ -3,6 +3,7 @@ from collections import Counter
 import common as c
 from pathlib import Path
 import ticket
+import product
 from urllib.parse import urlsplit, unquote
 
 STATES = ("Complete", "Partial", "Missing", "Unassessed")
@@ -132,7 +133,6 @@ def main(argv):
     rules, checks = c.check_sources()
     mode = prefs["test_gaps.mode"]["value"]
     if "assessments" in c.SETTINGS["documentation"]:
-        import product
         c.require(not args.outcomes, "Edit the product assessments instead of overriding them with --outcomes")
         data = product.assessment()
     else:
@@ -169,6 +169,9 @@ def main(argv):
         if not any(k.startswith(rule + "/") for k in results):
             key = rule + "/?"
             results[key] = dict(id=key, status="Unassessed", summary="Beobachtbare Ergebnisse festlegen" if de else "Define observable outcomes")
+    gaps = product.gap_register(results)
+    if gaps:
+        lines.append(product.gap_summary(gaps, de))
     links = gap_tickets(args.tickets, results) if args.tickets else {}
     findings = {}
     verification_label = "Prüfung" if de else "Verification"
@@ -185,7 +188,13 @@ def main(argv):
             lines.append(f"[Ticket {number}]({c.local(links[key], args.out)})")
         if status == "Complete":
             continue
-        if item.get("critical") or status == "Unassessed":
+        gap = gaps.get(key)
+        if gap:
+            labels = (("Fachlich", "Nachweis", "Ablauf", "Abnahme") if de else
+                      ("Functional", "Evidence", "Procedure", "Acceptance"))
+            lines.append(" · ".join(f"**{label}** {gap[field]}" for label, field in
+                                    zip(labels, ("functional", "evidence", "steps", "acceptance"))))
+        if item.get("critical") or status == "Unassessed" or (gap and gap["release"] == "blocking"):
             blockers.append(f"{key} · {status}")
         if mode != "report":
             findings[key] = {"status": status, "critical": item.get("critical",False)}
@@ -208,6 +217,9 @@ def main(argv):
     report = dict(fingerprint=fingerprint, inputs=c.input_hashes([args.journal, args.outcomes, *links.values(), *sorted(inputs)]),
                   outcomes=results, counts=counts, findings=findings,
                   blockers=blockers, decisions=data.get("decisions", {}))
+    if gaps:
+        report["remaining_checks"] = gaps
+        report["check_counts"] = dict(Counter(row["kind"] for row in gaps.values()))
     if inventory is not None:
         report["test_links"] = inventory
     if args.tickets:
